@@ -1,10 +1,11 @@
 const moduleAlias = require('module-alias');
 const path = require('path');
 
-// Register the module alias for @/
+// Register the module alias for @/ - point to dist directory when running from root
+const basePath = path.resolve(__dirname, 'dist');
 moduleAlias.addAliases({
-  '@': path.resolve(__dirname, 'dist'),
+  '@': basePath,
 });
 
 // Log successful registration
-console.log('Module aliases registered successfully.');
+console.log('Module aliases registered successfully:', basePath);

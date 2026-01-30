@@ -4,6 +4,7 @@
  */
 import { McpServer } from '@modelcontextprotocol/sdk/server/mcp.js';
 import { StreamableHTTPServerTransport } from '@modelcontextprotocol/sdk/server/streamableHttp.js';
+import { StdioServerTransport } from '@modelcontextprotocol/sdk/server/stdio.js';
 import express from 'express';
 import { randomUUID } from 'node:crypto';
 import { isInitializeRequest } from '@modelcontextprotocol/sdk/types.js';
@@ -271,14 +272,39 @@ class McpAtlassianServer {
       console.log(`MCP endpoint available at http://0.0.0.0:${port}/mcp`);
     });
   }
+
+  async runStdio() {
+    // Create server
+    const server = this.createServer();
+    
+    // Create stdio transport
+    const transport = new StdioServerTransport();
+    
+    // Connect server to transport
+    await server.connect(transport);
+    
+    console.error('MCP Atlassian Server running on stdio');
+  }
 }
 
-// Start the server
-const server = new McpAtlassianServer();
-server.run().catch((error) => {
-  console.error('Failed to start Atlassian MCP server:', error);
-  process.exit(1);
-});
+// Check if we should run in stdio mode or HTTP mode
+const transportMode = process.env.TRANSPORT_MODE || 'stdio';
+
+if (transportMode === 'stdio') {
+  // Run in stdio mode
+  const server = new McpAtlassianServer();
+  server.runStdio().catch((error) => {
+    console.error('Failed to start Atlassian MCP server:', error);
+    process.exit(1);
+  });
+} else {
+  // Run in HTTP mode (default)
+  const server = new McpAtlassianServer();
+  server.run().catch((error) => {
+    console.error('Failed to start Atlassian MCP server:', error);
+    process.exit(1);
+  });
+}
 
 // Handle server shutdown
 process.on('SIGINT', async () => {
